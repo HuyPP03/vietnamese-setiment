@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# Model files (KHÔNG push lên Git)
+phobert-sentiment-model/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.h5
+*.pb
+
+# Data files
+data/
+*.csv
+*.json
+*.parquet
+*.arrow
+
+# Training outputs
+results/
+runs/
+logs/
+wandb/
+*.log
+
+# Checkpoints
+checkpoint-*/
+*.ckpt
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Compressed files
+*.zip
+*.tar.gz
+*.tar
+
+# Docker
+*.tar
+docker-compose.override.yml
+
+# Environment
+.env
+.env.local
