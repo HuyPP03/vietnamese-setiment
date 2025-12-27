@@ -5,14 +5,21 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: vietnamese-sentiment-api
+      args:
+        HF_TOKEN: ${HF_TOKEN}
+        HF_REPO_NAME: ${HF_REPO_NAME:-phuhuyqhqb/phobert-sentiment-vi}
+    container_name: sentiment-api
     ports:
       - "8000:8000"
     environment:
-      - MODEL_PATH=/app/phobert-sentiment-model
-      - LOG_LEVEL=info
+      - HF_TOKEN=${HF_TOKEN}
+      - HF_REPO_NAME=${HF_REPO_NAME}
+      - PYTHONUNBUFFERED=1
     volumes:
       - ./phobert-sentiment-model:/app/phobert-sentiment-model:ro
+      # Mount source code for development (optional)
+      # - ./main.py:/app/main.py:ro
+      # - ./src:/app/src:ro
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -28,7 +35,9 @@ services:
         reservations:
           cpus: '1'
           memory: 2G
-  
+    networks:
+      - sentiment-network
+
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus
@@ -41,6 +50,8 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
     restart: unless-stopped
+    networks:
+      - sentiment-network
     profiles:
       - monitoring
 
@@ -50,21 +61,24 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./monitoring/grafana-dashboards:/etc/grafana/provisioning/dashboards:ro
     restart: unless-stopped
     depends_on:
       - prometheus
+    networks:
+      - sentiment-network
     profiles:
       - monitoring
 
 volumes:
   prometheus-data:
+    driver: local
   grafana-data:
+    driver: local
 
 networks:
-  default:
-    name: sentiment-network
+  sentiment-network:
+    driver: bridge
